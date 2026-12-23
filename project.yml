@@ -1,0 +1,156 @@
+name: Shelfwright
+options:
+  bundleIdPrefix: com.macloving
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Version.xcconfig
+  Release: Config/Version.xcconfig
+packages:
+  ShelfwrightCore:
+    path: Packages/ShelfwrightCore
+  MaclovingKit:
+    url: https://github.com/maclovingapp-org/macloving-kit
+    from: 1.0.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: YES
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  Shelfwright:
+    type: application
+    platform: macOS
+    sources:
+      - path: Shelfwright
+    dependencies:
+      - package: ShelfwrightCore
+        product: ShelfwrightCore
+      - package: ShelfwrightCore
+        product: ShelfwrightRender
+      - package: MaclovingKit
+        product: MaclovingKit
+      - package: MaclovingKit
+        product: MaclovingOnboarding
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: Shelfwright
+        CFBundleName: Shelfwright
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.books
+        LSMinimumSystemVersion: "26.0"
+        NSHumanReadableCopyright: "© 2026 Macloving, a Space Cherries LLC product. All rights reserved."
+        # Sparkle in a sandboxed app installs through its launcher service. MaclovingKit sets the feed.
+        # The key comes from Config/Version.xcconfig.
+        SUPublicEDKey: $(SHELFWRIGHT_SPARKLE_PUBLIC_KEY)
+        SUEnableInstallerLauncherService: true
+        SUEnableAutomaticChecks: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: EPUB Book
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [org.idpf.epub-container]
+          - CFBundleTypeName: PDF Document
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.adobe.pdf]
+          - CFBundleTypeName: Kindle Book
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.macloving.shelfwright.mobi, com.macloving.shelfwright.azw3]
+          - CFBundleTypeName: Comic Book Archive
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.macloving.shelfwright.cbz]
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.macloving.shelfwright.mobi
+            UTTypeDescription: Mobipocket Book
+            UTTypeConformsTo: [public.data, public.content]
+            UTTypeTagSpecification:
+              public.filename-extension: [mobi, prc]
+              public.mime-type: [application/x-mobipocket-ebook]
+          - UTTypeIdentifier: com.macloving.shelfwright.azw3
+            UTTypeDescription: Kindle Book (AZW3)
+            UTTypeConformsTo: [public.data, public.content]
+            UTTypeTagSpecification:
+              public.filename-extension: [azw3, azw]
+          - UTTypeIdentifier: com.macloving.shelfwright.cbz
+            UTTypeDescription: Comic Book Archive
+            UTTypeConformsTo: [public.zip-archive, public.content]
+            UTTypeTagSpecification:
+              public.filename-extension: [cbz]
+              public.mime-type: [application/vnd.comicbook+zip]
+    # Entitlements live here (XcodeGen writes Config/Shelfwright.entitlements from them).
+    # docs/Permissions.md explains each one.
+    entitlements:
+      path: Config/Shelfwright.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # Books, folders, calibre libraries and e-readers the person picks or drops.
+        com.apple.security.files.user-selected.read-write: true
+        # Remembering the library folder, the watched folder, readers and books left in place.
+        com.apple.security.files.bookmarks.app-scope: true
+        # Open Library lookups (only when asked) and update checks.
+        com.apple.security.network.client: true
+        # Sparkle's installer service in a sandboxed app.
+        com.apple.security.temporary-exception.mach-lookup.global-name:
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spks
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spki
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.shelfwright
+        PRODUCT_NAME: Shelfwright
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+        ENABLE_APP_SANDBOX: YES
+        CODE_SIGN_ENTITLEMENTS: Config/Shelfwright.entitlements
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+          CODE_SIGN_IDENTITY: Apple Development
+        Release:
+          DEPLOYMENT_POSTPROCESSING: YES
+          CODE_SIGN_IDENTITY: Apple Development
+  ShelfwrightTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: ShelfwrightTests
+    dependencies:
+      - target: Shelfwright
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.shelfwright.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Shelfwright.app/Contents/MacOS/Shelfwright
+schemes:
+  Shelfwright:
+    build:
+      targets:
+        Shelfwright: all
+        ShelfwrightTests: [test]
+      # Apple silicon only: thin Sparkle (Universal) after Xcode has embedded and signed it.
+      postActions:
+        - name: Thin embedded frameworks to arm64
+          script: '"$SRCROOT/script/thin-frameworks.sh"'
+          settingsTarget: Shelfwright
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ShelfwrightTests
+    archive:
+      config: Release

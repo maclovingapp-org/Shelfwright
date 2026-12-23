@@ -1,0 +1,10 @@
+.DS_Store
+build/
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+Packages/ShelfwrightCore/.build/
+Packages/ShelfwrightCore/.swiftpm/
+.swiftpm/
+graphify-out/

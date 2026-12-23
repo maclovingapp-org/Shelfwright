@@ -1,0 +1,685 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03B59190FDE7A193249E58F0 /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D968E7D5BA1D0A52E163887 /* Sheets.swift */; };
+		07D30BF6D039A508CB4FDCA5 /* ShelfwrightCore in Frameworks */ = {isa = PBXBuildFile; productRef = B6FE6C99A5989B1209DE08B7 /* ShelfwrightCore */; };
+		0AE9B103C3D4C8397B3FF4A1 /* LibraryWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D39593CC5A14651F0E81E9 /* LibraryWindow.swift */; };
+		0C3A13A051490D20C691DA4D /* Sidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 270DAAE6B5E11DB1811C9495 /* Sidebar.swift */; };
+		0CB0FB0C1B02CC2E80CFD362 /* MaclovingKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6CDFBD959FD5D158CAF1E139 /* MaclovingKit */; };
+		1CE6F1F9106646DAD8B8EEA2 /* CoverCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92407A24F0CC72FDA6DC3580 /* CoverCache.swift */; };
+		1F29A6B4427A9900BC00E694 /* ReaderWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C6451D958FE758FF38612E2 /* ReaderWindow.swift */; };
+		25CCA9D8BC981B55E38E897B /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC3A1135850D08E4657592B /* Onboarding.swift */; };
+		38CB637D09FCCD3F275AF439 /* Jost-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A032041C695DD61E1AA01704 /* Jost-Variable.ttf */; };
+		4524CE8E529468705C5B7F0E /* ShelfwrightRender in Frameworks */ = {isa = PBXBuildFile; productRef = 8C5FAC0AFBC1F3502AC01F96 /* ShelfwrightRender */; };
+		575222D742D14DA58CD62778 /* EBGaramond-Italic-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CB168D58E4B6B2F9B8D8FEEE /* EBGaramond-Italic-Variable.ttf */; };
+		58F3FF35D84F7D955356C47A /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A2348D8D87DF36012971166D /* AppIcon.icon */; };
+		5BE51013DED95E698465AA8B /* DeviceMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2EC6F9AF951E595C689E2C5 /* DeviceMonitor.swift */; };
+		5E0DB4E1803272F36D624C00 /* Glyphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE064FBB820FB1E840792B85 /* Glyphs.swift */; };
+		6B97D36B10B178D3CD58110C /* ShelfwrightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4258DDEB110E456EE3A0519A /* ShelfwrightApp.swift */; };
+		7B669505526781863C1A4962 /* EBGaramond-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 91E19E72B8211C5AA9F2527E /* EBGaramond-OFL.txt */; };
+		8018A51AC6358643CEE7D978 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C7362036AEA51EF3DBA1002 /* AppModel.swift */; };
+		8115877C2D9CB82FF83D5432 /* EBGaramond-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 71A5AC6C192C272DD8705F74 /* EBGaramond-Variable.ttf */; };
+		8B312D5D315E01BB89ADE778 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0109C3FEF8CA16CDFBDF391 /* Preferences.swift */; };
+		8C28FBB7904C19F9DB29F96F /* MaclovingOnboarding in Frameworks */ = {isa = PBXBuildFile; productRef = CBB66A30873EBA4E106D7E54 /* MaclovingOnboarding */; };
+		96C4BCD7059C6A21196025C1 /* DebugHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209A6F528D8F647E45E90AE5 /* DebugHooks.swift */; };
+		9CB1CFBC80A70EF5DF193832 /* Commands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E5A23547D7B063277E8B303 /* Commands.swift */; };
+		A78F87965591FA208014F8A5 /* CatalogueCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C02902DC82FF424529C29A /* CatalogueCard.swift */; };
+		B0A1CF1EB5BEC632DA89EF0B /* BookActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11342E3E34D39F529504763 /* BookActions.swift */; };
+		B0CED9096DEA72CA28ABEA24 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3131781C97F6D8BD195425A /* DesignSystem.swift */; };
+		BA1DC5D5E5BDD3D0C66D6D22 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B95E44FF7AB14AAC32A4DEC9 /* SettingsView.swift */; };
+		C30CE798360847565E5A96FB /* ShelfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45800F6BCE89ABF199AB3D2F /* ShelfView.swift */; };
+		C5E0D55491AC98AE85D3B86F /* Journeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC274AB00D04FF88004635E /* Journeys.swift */; };
+		C8391C3181F425ACD5CED93F /* Jost-Italic-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AC068B1154BF00CE6CBCF4A9 /* Jost-Italic-Variable.ttf */; };
+		CEB9A2243D862C93210928C4 /* reader.js in Resources */ = {isa = PBXBuildFile; fileRef = 0FD0CF4AF4CCD95656BDCEEF /* reader.js */; };
+		D02485EB0722CF79F874DA81 /* ListAndIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = E454BF38A1EF30E1BD8AB058 /* ListAndIndex.swift */; };
+		D15CB622F0ECDD20FA6242ED /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12EFD67AF2CEB89DFA2C830 /* Controls.swift */; };
+		D50E0D04BD4E4AF9A3959A2E /* EPUBReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9EC01D1F18569408E00CEB1 /* EPUBReader.swift */; };
+		DDC225BEBCF95041191E8950 /* Jost-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = C2C60B33BF94D21EB095E880 /* Jost-OFL.txt */; };
+		DDD8911F20A56C5EBA4E21BF /* DesignTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18D773F4C163DC089EA84624 /* DesignTests.swift */; };
+		EEC12E79FF19F6AFA28A6936 /* Performance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4388BC80BB9C8D0DA047A638 /* Performance.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2454DB4B9A9B95AC2A52BD1C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 73A8975FBA97F0D3DD98E149 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 51ED1A535E6AA009BA0613BE;
+			remoteInfo = Shelfwright;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0D968E7D5BA1D0A52E163887 /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
+		0FD0CF4AF4CCD95656BDCEEF /* reader.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = reader.js; sourceTree = "<group>"; };
+		18D773F4C163DC089EA84624 /* DesignTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTests.swift; sourceTree = "<group>"; };
+		209A6F528D8F647E45E90AE5 /* DebugHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugHooks.swift; sourceTree = "<group>"; };
+		270DAAE6B5E11DB1811C9495 /* Sidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar.swift; sourceTree = "<group>"; };
+		2DC3A1135850D08E4657592B /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
+		3C7362036AEA51EF3DBA1002 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		3FB2894D96D2B1A33FEB1273 /* ShelfwrightCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShelfwrightCore; path = Packages/ShelfwrightCore; sourceTree = SOURCE_ROOT; };
+		4258DDEB110E456EE3A0519A /* ShelfwrightApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfwrightApp.swift; sourceTree = "<group>"; };
+		4388BC80BB9C8D0DA047A638 /* Performance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Performance.swift; sourceTree = "<group>"; };
+		45800F6BCE89ABF199AB3D2F /* ShelfView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfView.swift; sourceTree = "<group>"; };
+		71A5AC6C192C272DD8705F74 /* EBGaramond-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "EBGaramond-Variable.ttf"; sourceTree = "<group>"; };
+		7C6451D958FE758FF38612E2 /* ReaderWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderWindow.swift; sourceTree = "<group>"; };
+		7F52B7AC744308F4A8664977 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		8E5A23547D7B063277E8B303 /* Commands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Commands.swift; sourceTree = "<group>"; };
+		91E19E72B8211C5AA9F2527E /* EBGaramond-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "EBGaramond-OFL.txt"; sourceTree = "<group>"; };
+		92407A24F0CC72FDA6DC3580 /* CoverCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverCache.swift; sourceTree = "<group>"; };
+		A032041C695DD61E1AA01704 /* Jost-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Jost-Variable.ttf"; sourceTree = "<group>"; };
+		A2348D8D87DF36012971166D /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		A3A7E653BCB328554F3125D1 /* Shelfwright.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Shelfwright.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC068B1154BF00CE6CBCF4A9 /* Jost-Italic-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Jost-Italic-Variable.ttf"; sourceTree = "<group>"; };
+		B3131781C97F6D8BD195425A /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		B4C02902DC82FF424529C29A /* CatalogueCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogueCard.swift; sourceTree = "<group>"; };
+		B95E44FF7AB14AAC32A4DEC9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B9EC01D1F18569408E00CEB1 /* EPUBReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPUBReader.swift; sourceTree = "<group>"; };
+		BEBB4230969209A61CD5953F /* ShelfwrightTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShelfwrightTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C2C60B33BF94D21EB095E880 /* Jost-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Jost-OFL.txt"; sourceTree = "<group>"; };
+		CB168D58E4B6B2F9B8D8FEEE /* EBGaramond-Italic-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "EBGaramond-Italic-Variable.ttf"; sourceTree = "<group>"; };
+		D11342E3E34D39F529504763 /* BookActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookActions.swift; sourceTree = "<group>"; };
+		D12EFD67AF2CEB89DFA2C830 /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
+		DE064FBB820FB1E840792B85 /* Glyphs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glyphs.swift; sourceTree = "<group>"; };
+		E0109C3FEF8CA16CDFBDF391 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+		E2EC6F9AF951E595C689E2C5 /* DeviceMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMonitor.swift; sourceTree = "<group>"; };
+		E454BF38A1EF30E1BD8AB058 /* ListAndIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListAndIndex.swift; sourceTree = "<group>"; };
+		EDC274AB00D04FF88004635E /* Journeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Journeys.swift; sourceTree = "<group>"; };
+		F6D39593CC5A14651F0E81E9 /* LibraryWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryWindow.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		70A4F712E91163890C9BD8BD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				07D30BF6D039A508CB4FDCA5 /* ShelfwrightCore in Frameworks */,
+				4524CE8E529468705C5B7F0E /* ShelfwrightRender in Frameworks */,
+				0CB0FB0C1B02CC2E80CFD362 /* MaclovingKit in Frameworks */,
+				8C28FBB7904C19F9DB29F96F /* MaclovingOnboarding in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0ED082746EB01ADA611D0330 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				3FB2894D96D2B1A33FEB1273 /* ShelfwrightCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		1BEBD65D70920AAD8700B7FB /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				D11342E3E34D39F529504763 /* BookActions.swift */,
+				B4C02902DC82FF424529C29A /* CatalogueCard.swift */,
+				F6D39593CC5A14651F0E81E9 /* LibraryWindow.swift */,
+				E454BF38A1EF30E1BD8AB058 /* ListAndIndex.swift */,
+				0D968E7D5BA1D0A52E163887 /* Sheets.swift */,
+				45800F6BCE89ABF199AB3D2F /* ShelfView.swift */,
+				270DAAE6B5E11DB1811C9495 /* Sidebar.swift */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
+		1CC720706BAA44379169037A = {
+			isa = PBXGroup;
+			children = (
+				BA33860511FC467E824FC003 /* Config */,
+				0ED082746EB01ADA611D0330 /* Packages */,
+				7AD95DD12BC7F64C569A62E7 /* Shelfwright */,
+				32F5BB068B4D15263BBFD68A /* ShelfwrightTests */,
+				A782F882D52936C32AB9A7DB /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		32F5BB068B4D15263BBFD68A /* ShelfwrightTests */ = {
+			isa = PBXGroup;
+			children = (
+				18D773F4C163DC089EA84624 /* DesignTests.swift */,
+			);
+			path = ShelfwrightTests;
+			sourceTree = "<group>";
+		};
+		5EAB5CD602F9FF4E169B78E3 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				3C7362036AEA51EF3DBA1002 /* AppModel.swift */,
+				8E5A23547D7B063277E8B303 /* Commands.swift */,
+				92407A24F0CC72FDA6DC3580 /* CoverCache.swift */,
+				E2EC6F9AF951E595C689E2C5 /* DeviceMonitor.swift */,
+				2DC3A1135850D08E4657592B /* Onboarding.swift */,
+				E0109C3FEF8CA16CDFBDF391 /* Preferences.swift */,
+				B95E44FF7AB14AAC32A4DEC9 /* SettingsView.swift */,
+				4258DDEB110E456EE3A0519A /* ShelfwrightApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		740A71AB8AAFBD2B35EC8ABB /* Reader */ = {
+			isa = PBXGroup;
+			children = (
+				B9EC01D1F18569408E00CEB1 /* EPUBReader.swift */,
+				0FD0CF4AF4CCD95656BDCEEF /* reader.js */,
+				7C6451D958FE758FF38612E2 /* ReaderWindow.swift */,
+			);
+			path = Reader;
+			sourceTree = "<group>";
+		};
+		7A3BEF09761C3B7FC089E9A9 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				CB168D58E4B6B2F9B8D8FEEE /* EBGaramond-Italic-Variable.ttf */,
+				91E19E72B8211C5AA9F2527E /* EBGaramond-OFL.txt */,
+				71A5AC6C192C272DD8705F74 /* EBGaramond-Variable.ttf */,
+				AC068B1154BF00CE6CBCF4A9 /* Jost-Italic-Variable.ttf */,
+				C2C60B33BF94D21EB095E880 /* Jost-OFL.txt */,
+				A032041C695DD61E1AA01704 /* Jost-Variable.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		7AD95DD12BC7F64C569A62E7 /* Shelfwright */ = {
+			isa = PBXGroup;
+			children = (
+				5EAB5CD602F9FF4E169B78E3 /* App */,
+				B4ED3FA8E7DE0CAB55E0DE2E /* Debug */,
+				80D3AE86F3D4965352F0220A /* Design */,
+				1BEBD65D70920AAD8700B7FB /* Library */,
+				740A71AB8AAFBD2B35EC8ABB /* Reader */,
+				FECAE12CD02C525C28A57FBB /* Resources */,
+			);
+			path = Shelfwright;
+			sourceTree = "<group>";
+		};
+		80D3AE86F3D4965352F0220A /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				D12EFD67AF2CEB89DFA2C830 /* Controls.swift */,
+				B3131781C97F6D8BD195425A /* DesignSystem.swift */,
+				DE064FBB820FB1E840792B85 /* Glyphs.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		A782F882D52936C32AB9A7DB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A3A7E653BCB328554F3125D1 /* Shelfwright.app */,
+				BEBB4230969209A61CD5953F /* ShelfwrightTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B4ED3FA8E7DE0CAB55E0DE2E /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				209A6F528D8F647E45E90AE5 /* DebugHooks.swift */,
+				EDC274AB00D04FF88004635E /* Journeys.swift */,
+				4388BC80BB9C8D0DA047A638 /* Performance.swift */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
+		BA33860511FC467E824FC003 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				7F52B7AC744308F4A8664977 /* Version.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		FECAE12CD02C525C28A57FBB /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A2348D8D87DF36012971166D /* AppIcon.icon */,
+				7A3BEF09761C3B7FC089E9A9 /* Fonts */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		51ED1A535E6AA009BA0613BE /* Shelfwright */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 54F7D4961A11E24F9E96CA9A /* Build configuration list for PBXNativeTarget "Shelfwright" */;
+			buildPhases = (
+				290F879D2D1034DD3F0FF901 /* Sources */,
+				F8C4ADCF8243F2896DD0AACD /* Resources */,
+				70A4F712E91163890C9BD8BD /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Shelfwright;
+			packageProductDependencies = (
+				B6FE6C99A5989B1209DE08B7 /* ShelfwrightCore */,
+				8C5FAC0AFBC1F3502AC01F96 /* ShelfwrightRender */,
+				6CDFBD959FD5D158CAF1E139 /* MaclovingKit */,
+				CBB66A30873EBA4E106D7E54 /* MaclovingOnboarding */,
+			);
+			productName = Shelfwright;
+			productReference = A3A7E653BCB328554F3125D1 /* Shelfwright.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B3CE7F647546ED3CA41692E7 /* ShelfwrightTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 89A13F917C9A6EA24EC77CE9 /* Build configuration list for PBXNativeTarget "ShelfwrightTests" */;
+			buildPhases = (
+				8716967747C40A6D836E0013 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C33A44A42859D2F53FAD369F /* PBXTargetDependency */,
+			);
+			name = ShelfwrightTests;
+			packageProductDependencies = (
+			);
+			productName = ShelfwrightTests;
+			productReference = BEBB4230969209A61CD5953F /* ShelfwrightTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		73A8975FBA97F0D3DD98E149 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					51ED1A535E6AA009BA0613BE = {
+						ProvisioningStyle = Automatic;
+					};
+					B3CE7F647546ED3CA41692E7 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F26A42BFEB59CD6A89C9DBD1 /* Build configuration list for PBXProject "Shelfwright" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1CC720706BAA44379169037A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8908B58C59231524395E981A /* XCRemoteSwiftPackageReference "MaclovingKit" */,
+				8D3886722CA83F98ED07849F /* XCLocalSwiftPackageReference "Packages/ShelfwrightCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A782F882D52936C32AB9A7DB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				51ED1A535E6AA009BA0613BE /* Shelfwright */,
+				B3CE7F647546ED3CA41692E7 /* ShelfwrightTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F8C4ADCF8243F2896DD0AACD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				58F3FF35D84F7D955356C47A /* AppIcon.icon in Resources */,
+				575222D742D14DA58CD62778 /* EBGaramond-Italic-Variable.ttf in Resources */,
+				7B669505526781863C1A4962 /* EBGaramond-OFL.txt in Resources */,
+				8115877C2D9CB82FF83D5432 /* EBGaramond-Variable.ttf in Resources */,
+				C8391C3181F425ACD5CED93F /* Jost-Italic-Variable.ttf in Resources */,
+				DDC225BEBCF95041191E8950 /* Jost-OFL.txt in Resources */,
+				38CB637D09FCCD3F275AF439 /* Jost-Variable.ttf in Resources */,
+				CEB9A2243D862C93210928C4 /* reader.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		290F879D2D1034DD3F0FF901 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8018A51AC6358643CEE7D978 /* AppModel.swift in Sources */,
+				B0A1CF1EB5BEC632DA89EF0B /* BookActions.swift in Sources */,
+				A78F87965591FA208014F8A5 /* CatalogueCard.swift in Sources */,
+				9CB1CFBC80A70EF5DF193832 /* Commands.swift in Sources */,
+				D15CB622F0ECDD20FA6242ED /* Controls.swift in Sources */,
+				1CE6F1F9106646DAD8B8EEA2 /* CoverCache.swift in Sources */,
+				96C4BCD7059C6A21196025C1 /* DebugHooks.swift in Sources */,
+				B0CED9096DEA72CA28ABEA24 /* DesignSystem.swift in Sources */,
+				5BE51013DED95E698465AA8B /* DeviceMonitor.swift in Sources */,
+				D50E0D04BD4E4AF9A3959A2E /* EPUBReader.swift in Sources */,
+				5E0DB4E1803272F36D624C00 /* Glyphs.swift in Sources */,
+				C5E0D55491AC98AE85D3B86F /* Journeys.swift in Sources */,
+				0AE9B103C3D4C8397B3FF4A1 /* LibraryWindow.swift in Sources */,
+				D02485EB0722CF79F874DA81 /* ListAndIndex.swift in Sources */,
+				25CCA9D8BC981B55E38E897B /* Onboarding.swift in Sources */,
+				EEC12E79FF19F6AFA28A6936 /* Performance.swift in Sources */,
+				8B312D5D315E01BB89ADE778 /* Preferences.swift in Sources */,
+				1F29A6B4427A9900BC00E694 /* ReaderWindow.swift in Sources */,
+				BA1DC5D5E5BDD3D0C66D6D22 /* SettingsView.swift in Sources */,
+				03B59190FDE7A193249E58F0 /* Sheets.swift in Sources */,
+				C30CE798360847565E5A96FB /* ShelfView.swift in Sources */,
+				6B97D36B10B178D3CD58110C /* ShelfwrightApp.swift in Sources */,
+				0C3A13A051490D20C691DA4D /* Sidebar.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8716967747C40A6D836E0013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDD8911F20A56C5EBA4E21BF /* DesignTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C33A44A42859D2F53FAD369F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 51ED1A535E6AA009BA0613BE /* Shelfwright */;
+			targetProxy = 2454DB4B9A9B95AC2A52BD1C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		10941FB14DFA0EFF99DB894D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Shelfwright.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.shelfwright;
+				PRODUCT_NAME = Shelfwright;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		1103655AC88D84D8009A0466 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.shelfwright.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Shelfwright.app/Contents/MacOS/Shelfwright";
+			};
+			name = Debug;
+		};
+		1FED56401DCE3ACBB4D597FA /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7F52B7AC744308F4A8664977 /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		390F9995D3278987AE78EF69 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Shelfwright.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				COMBINE_HIDPI_IMAGES = YES;
+				DEPLOYMENT_POSTPROCESSING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.shelfwright;
+				PRODUCT_NAME = Shelfwright;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		43160928E33A1B551E91A0B6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7F52B7AC744308F4A8664977 /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AB7E955649F72FB251302103 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.shelfwright.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Shelfwright.app/Contents/MacOS/Shelfwright";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		54F7D4961A11E24F9E96CA9A /* Build configuration list for PBXNativeTarget "Shelfwright" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				10941FB14DFA0EFF99DB894D /* Debug */,
+				390F9995D3278987AE78EF69 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		89A13F917C9A6EA24EC77CE9 /* Build configuration list for PBXNativeTarget "ShelfwrightTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1103655AC88D84D8009A0466 /* Debug */,
+				AB7E955649F72FB251302103 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F26A42BFEB59CD6A89C9DBD1 /* Build configuration list for PBXProject "Shelfwright" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				43160928E33A1B551E91A0B6 /* Debug */,
+				1FED56401DCE3ACBB4D597FA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		8D3886722CA83F98ED07849F /* XCLocalSwiftPackageReference "Packages/ShelfwrightCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ShelfwrightCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		8908B58C59231524395E981A /* XCRemoteSwiftPackageReference "MaclovingKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6CDFBD959FD5D158CAF1E139 /* MaclovingKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8908B58C59231524395E981A /* XCRemoteSwiftPackageReference "MaclovingKit" */;
+			productName = MaclovingKit;
+		};
+		8C5FAC0AFBC1F3502AC01F96 /* ShelfwrightRender */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShelfwrightRender;
+		};
+		B6FE6C99A5989B1209DE08B7 /* ShelfwrightCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShelfwrightCore;
+		};
+		CBB66A30873EBA4E106D7E54 /* MaclovingOnboarding */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8908B58C59231524395E981A /* XCRemoteSwiftPackageReference "MaclovingKit" */;
+			productName = MaclovingOnboarding;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 73A8975FBA97F0D3DD98E149 /* Project object */;
+}

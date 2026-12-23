@@ -1,0 +1,11 @@
+// Shelfwright version and update settings.
+
+// User-visible version (CFBundleShortVersionString). Set for each release.
+MARKETING_VERSION = 1.0.0
+// Build number (CFBundleVersion). Release builds get theirs from Macloving; never shown.
+CURRENT_PROJECT_VERSION = 1
+
+// Sparkle: MaclovingKit sets the feed (https://macloving.app/api/v1/apps/shelfwright/appcast.xml).
+// EdDSA public key (SUPublicEDKey). The private key is in the login keychain, account "shelfwright"
+// (generate_keys --account shelfwright). Never change it: shipped copies depend on it.
+SHELFWRIGHT_SPARKLE_PUBLIC_KEY = ZxuV1YU62DVDUetRCJVLWESJBldzwbSSeWSJvjRbzgw=
