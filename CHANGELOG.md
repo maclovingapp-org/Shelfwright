@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-12-24
+
+- Important fix: a crafted book could read other files on your Mac. Please update.
+- Removing a book no longer deletes your original for good.
+- Converting a book never replaces the original file.
+- Moving your library no longer mistakes another file for a book.
+- Damaged and unusual books no longer crash Shelfwright.
+
 ## 1.0.0 — 2026-11-14
 
 - First release of Shelfwright.

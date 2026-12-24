@@ -43,7 +43,7 @@ public struct ComicArchive: Sendable {
             if !m.series.isEmpty, m.title.isEmpty {
                 m.title = m.series + (m.seriesIndex.map { " " + EPUBWriter.formatIndex($0) } ?? "")
             }
-            if let rating = Double(v("CommunityRating")) { m.rating = Int(rating.rounded()) }
+            if let rating = Double(v("CommunityRating")), rating.isFinite { m.rating = Int(min(5, max(0, rating)).rounded()) }
         }
         m.pageCount = pages.count
         return m.normalized()
@@ -95,9 +95,10 @@ public struct PDFInfo: Sendable {
         guard let doc = CGPDFDocument(url as CFURL), !(doc.isEncrypted && !doc.isUnlocked && !doc.unlockWithPassword("")),
               let page = doc.page(at: 1) else { return nil }
         let box = page.getBoxRect(.cropBox)
-        guard box.height > 0 else { return nil }
+        // Shapes no cover has (a page size can be any number) would ask for a picture of any width.
+        guard box.height > 0, box.width > 0, box.width.isFinite, box.height.isFinite, box.width / box.height < 20 else { return nil }
         let scale = height / box.height
-        let width = Int(box.width * scale), h = Int(height)
+        let width = max(1, Int(box.width * scale)), h = Int(height)
         guard let ctx = CGContext(data: nil, width: width, height: h, bitsPerComponent: 8, bytesPerRow: 0,
                                   space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
         ctx.setFillColor(CGColor(gray: 1, alpha: 1))

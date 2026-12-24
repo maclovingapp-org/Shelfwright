@@ -10,6 +10,7 @@ public enum ZipError: Error, Equatable, Sendable {
     case zip64NotSupported
     case entryNotFound(String)
     case corruptEntry(String)
+    case tooLarge(String)
 }
 
 /// One file inside a ZIP archive.
@@ -30,9 +31,16 @@ public struct ZipArchive: Sendable {
     public let data: Data
     public let entries: [ZipEntry]
     private let index: [String: Int]
+    /// Lowercased paths, for books whose manifest and archive differ in case or percent-encoding.
+    private let looseIndex: [String: Int]
+
+    /// Largest file unpacked from a book. Entries can claim, or hold, far more than the archive's own size.
+    static let maxEntrySize = 1 << 30
 
     public init(url: URL) throws {
-        try self.init(data: Data(contentsOf: url, options: .alwaysMapped))
+        // Mapped only where the file can't vanish while it's in use: a mapped file on a disk that is unplugged
+        // ends the app.
+        try self.init(data: Data(contentsOf: url, options: .mappedIfSafe))
     }
 
     public init(data: Data) throws {
@@ -44,13 +52,16 @@ public struct ZipArchive: Sendable {
             index[entry.path] = i
         }
         self.index = index
+        var loose: [String: Int] = [:]
+        for (i, entry) in entries.enumerated() {
+            for key in Set([entry.path.lowercased(), (entry.path.removingPercentEncoding ?? entry.path).lowercased()]) where loose[key] == nil { loose[key] = i }
+        }
+        looseIndex = loose
     }
 
     public func entry(_ path: String) -> ZipEntry? {
         if let i = index[path] { return entries[i] }
-        // Some books differ in case or percent-encoding between manifest and archive.
-        let lower = path.lowercased()
-        return entries.first { $0.path.lowercased() == lower || ($0.path.removingPercentEncoding ?? $0.path).lowercased() == lower }
+        return looseIndex[path.lowercased()].map { entries[$0] }
     }
 
     public func contains(_ path: String) -> Bool { entry(path) != nil }
@@ -61,15 +72,7 @@ public struct ZipArchive: Sendable {
     }
 
     public func read(_ entry: ZipEntry) throws -> Data {
-        if entry.isEncrypted { throw ZipError.encryptedEntry(entry.path) }
-        let start = entry.localHeaderOffset
-        guard data.count >= start + 30, data.u32le(start) == 0x0403_4B50 else { throw ZipError.corruptEntry(entry.path) }
-        let nameLength = Int(data.u16le(start + 26))
-        let extraLength = Int(data.u16le(start + 28))
-        let begin = start + 30 + nameLength + extraLength
-        let end = begin + entry.compressedSize
-        guard end <= data.count else { throw ZipError.truncated }
-        let compressed = data.subdata(in: (data.startIndex + begin)..<(data.startIndex + end))
+        let compressed = try storedBytes(entry)
         switch entry.method {
         case 0:
             return compressed
@@ -78,6 +81,19 @@ public struct ZipArchive: Sendable {
         default:
             throw ZipError.unsupportedMethod(entry.method)
         }
+    }
+
+    /// The entry's bytes as they are in the archive, still compressed.
+    func storedBytes(_ entry: ZipEntry) throws -> Data {
+        if entry.isEncrypted { throw ZipError.encryptedEntry(entry.path) }
+        let start = entry.localHeaderOffset
+        guard data.count >= start + 30, data.u32le(start) == 0x0403_4B50 else { throw ZipError.corruptEntry(entry.path) }
+        let nameLength = Int(data.u16le(start + 26))
+        let extraLength = Int(data.u16le(start + 28))
+        let begin = start + 30 + nameLength + extraLength
+        let end = begin + entry.compressedSize
+        guard end <= data.count else { throw ZipError.truncated }
+        return data.subdata(in: (data.startIndex + begin)..<(data.startIndex + end))
     }
 
     public func readString(_ path: String) throws -> String {
@@ -139,8 +155,12 @@ public enum Deflate {
         if expectedSize == 0 { return Data() }
         // Stream decode so a wrong size in the header can't overflow a fixed buffer.
         var output = Data()
-        output.reserveCapacity(expectedSize)
-        try stream(data, operation: COMPRESSION_STREAM_DECODE) { output.append($0) }
+        // Deflate shrinks at most about 1,032 times; a larger claim is false.
+        output.reserveCapacity(min(expectedSize, data.count * 1032 + 1024, ZipArchive.maxEntrySize))
+        try stream(data, operation: COMPRESSION_STREAM_DECODE) {
+            guard output.count + $0.count <= ZipArchive.maxEntrySize else { throw ZipError.tooLarge(name) }
+            output.append($0)
+        }
         if output.isEmpty { throw ZipError.corruptEntry(name) }
         return output
     }
@@ -149,7 +169,10 @@ public enum Deflate {
     public static func inflateZlib(_ data: Data) throws -> Data {
         guard data.count > 2 else { throw ZipError.truncated }
         var output = Data()
-        try stream(data.dropFirst(2), operation: COMPRESSION_STREAM_DECODE) { output.append($0) }
+        try stream(data.dropFirst(2), operation: COMPRESSION_STREAM_DECODE) {
+            guard output.count + $0.count <= ZipArchive.maxEntrySize else { throw ZipError.tooLarge("") }
+            output.append($0)
+        }
         return output
     }
 
@@ -159,7 +182,7 @@ public enum Deflate {
         return output
     }
 
-    private static func stream(_ input: Data, operation: compression_stream_operation, sink: (Data) -> Void) throws {
+    private static func stream(_ input: Data, operation: compression_stream_operation, sink: (Data) throws -> Void) throws {
         let bufferSize = 64 * 1024
         let destination = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
         defer { destination.deallocate() }
@@ -179,7 +202,7 @@ public enum Deflate {
                 stream.dst_size = bufferSize
                 let status = compression_stream_process(&stream, Int32(COMPRESSION_STREAM_FINALIZE.rawValue))
                 let produced = bufferSize - stream.dst_size
-                if produced > 0 { sink(Data(bytes: destination, count: produced)) }
+                if produced > 0 { try sink(Data(bytes: destination, count: produced)) }
                 switch status {
                 case COMPRESSION_STATUS_OK:
                     if produced == 0 && stream.src_size == 0 { return }
@@ -250,6 +273,19 @@ public struct ZipWriter {
                 method = 8
             }
         }
+        append(path, payload: payload, method: method, crc: crc, uncompressed: data.count)
+    }
+
+    /// Copies an entry of another archive as it is, without unpacking it: nothing in it can change or get lost,
+    /// even when it's damaged.
+    mutating func add(_ entry: ZipEntry, from archive: ZipArchive) throws {
+        guard !names.contains(entry.path) else { return }
+        let payload = try archive.storedBytes(entry)
+        names.insert(entry.path)
+        append(entry.path, payload: payload, method: entry.method, crc: entry.crc32, uncompressed: entry.uncompressedSize)
+    }
+
+    private mutating func append(_ path: String, payload: Data, method: UInt16, crc: UInt32, uncompressed: Int) {
         let name = Data(path.utf8)
         let offset = output.count
         output.appendLE(UInt32(0x0403_4B50))
@@ -260,12 +296,12 @@ public struct ZipWriter {
         output.appendLE(dosDate)
         output.appendLE(crc)
         output.appendLE(UInt32(payload.count))
-        output.appendLE(UInt32(data.count))
+        output.appendLE(UInt32(uncompressed))
         output.appendLE(UInt16(name.count))
         output.appendLE(UInt16(0))
         output.append(name)
         output.append(payload)
-        written.append(Written(path: name, method: method, crc: crc, compressed: payload.count, uncompressed: data.count, offset: offset))
+        written.append(Written(path: name, method: method, crc: crc, compressed: payload.count, uncompressed: uncompressed, offset: offset))
     }
 
     public mutating func add(_ path: String, string: String, compress: Bool = true) throws {

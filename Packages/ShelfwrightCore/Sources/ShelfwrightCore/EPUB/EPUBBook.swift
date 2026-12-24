@@ -259,8 +259,8 @@ enum OPFMetadata {
                 m.seriesIndex = id.flatMap { refines[$0]?["group-position"] }.flatMap(Double.init)
             }
         }
-        if let rating = metas.first(where: { $0.attr("name") == "calibre:rating" })?.attr("content"), let value = Double(rating) {
-            m.rating = Int((value / 2).rounded())
+        if let rating = metas.first(where: { $0.attr("name") == "calibre:rating" })?.attr("content"), let value = Double(rating), value.isFinite {
+            m.rating = Int(min(10, max(0, value)) / 2 + 0.5)
         }
         return m.normalized()
     }
@@ -293,10 +293,26 @@ public enum HTMLText {
         for tag in ["</p>", "<br>", "<br/>", "<br />", "</div>", "</li>", "</h1>", "</h2>", "</h3>"] {
             text = text.replacingOccurrences(of: tag, with: "\n\n", options: .caseInsensitive)
         }
-        text = text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
-        text = decodeEntities(text)
+        text = decodeEntities(withoutTags(text))
         let paragraphs = text.components(separatedBy: "\n\n").map(\.collapsingWhitespace).filter { !$0.isEmpty }
         return paragraphs.joined(separator: "\n\n")
+    }
+
+    /// Leaves out everything from each `<` to its `>`. One pass: a pattern takes minutes on a text full of `<`.
+    static func withoutTags(_ text: String) -> String {
+        let bytes = Array(text.utf8)
+        var out: [UInt8] = []
+        out.reserveCapacity(bytes.count)
+        var i = 0
+        while i < bytes.count {
+            if bytes[i] == 0x3C {
+                guard let end = bytes[(i + 1)...].firstIndex(of: 0x3E) else { out.append(contentsOf: bytes[i...]); break }
+                if end > i + 1 { i = end + 1; continue }
+            }
+            out.append(bytes[i])
+            i += 1
+        }
+        return String(decoding: out, as: UTF8.self)
     }
 
     public static func decodeEntities(_ text: String) -> String {

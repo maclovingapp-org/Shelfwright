@@ -232,11 +232,11 @@ final class AppModel {
     }
 
     private func comparator() -> (Book, Book) -> Bool {
-        let ascending = sort == .added || sort == .rating || sort == .lastRead ? sortAscending : sortAscending
+        let ascending = sortAscending
         let keys = sortKeys
         let key = sort
         let empty = SortKeys(Book(id: -1, uuid: "", metadata: BookMetadata(), files: [], hasCover: false, addedAt: .distantPast, modifiedAt: .distantPast))
-        return { a, b in
+        func precedes(_ a: Book, _ b: Book) -> Bool {
             let ka = keys[a.id] ?? empty, kb = keys[b.id] ?? empty
             let result: Bool
             switch key {
@@ -255,7 +255,14 @@ final class AppModel {
             case .rating: result = a.metadata.rating > b.metadata.rating
             case .lastRead: result = (a.lastOpened ?? .distantPast) > (b.lastOpened ?? .distantPast)
             }
-            return ascending ? result : !result
+            return result
+        }
+        // Descending swaps the two books rather than negating the answer, which would put equal ones before each
+        // other both ways. Equal ones keep a fixed order: the dictionary they come from has none.
+        return { a, b in
+            if ascending ? precedes(a, b) : precedes(b, a) { return true }
+            if ascending ? precedes(b, a) : precedes(a, b) { return false }
+            return a.id < b.id
         }
     }
 
@@ -743,15 +750,7 @@ final class AppModel {
         Task {
             do {
                 try await Task.detached {
-                    let fm = FileManager.default
-                    let enumerator = fm.enumerator(at: old, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])
-                    while let url = enumerator?.nextObject() as? URL {
-                        guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
-                        let relative = String(url.path.dropFirst(old.path.count + 1))
-                        let target = folder.appendingPathComponent(relative)
-                        try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-                        if !fm.fileExists(atPath: target.path) { try fm.copyItem(at: url, to: target) }
-                    }
+                    try LibraryMover.copyBooks(from: old, to: folder)
                 }.value
                 FolderBookmark.save(folder, key: Prefs.Key.libraryBookmark)
                 self.store = nil

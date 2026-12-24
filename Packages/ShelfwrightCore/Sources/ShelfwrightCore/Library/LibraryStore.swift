@@ -6,6 +6,8 @@ public enum LibraryError: Error, LocalizedError, Equatable {
     case fileMissing(String)
     case notEPUB
     case noOriginal
+    case hasOwnFile(BookFormat)
+    case differentFileInTheWay(String)
 
     public var errorDescription: String? {
         switch self {
@@ -13,6 +15,8 @@ public enum LibraryError: Error, LocalizedError, Equatable {
         case .fileMissing(let name): "The file \(name) can't be found. It may have been moved or deleted."
         case .notEPUB: "Details can only be written into EPUB files."
         case .noOriginal: "There's no kept original for this book."
+        case .hasOwnFile(let format): "The book already has its own \(format.displayName) file outside the library folder. Remove that format first."
+        case .differentFileInTheWay(let name): "The folder already has a different file at \(name). Choose an empty folder."
         }
     }
 }
@@ -51,11 +55,14 @@ public actor LibraryStore {
         return e
     }()
     private let decoder = JSONDecoder()
+    private let trash: @Sendable (URL) throws -> Void
 
     public static let schemaVersion = 1
 
-    public init(locations: LibraryLocations) throws {
+    /// `trash` is for tests, which must not fill the person's Trash.
+    public init(locations: LibraryLocations, trash: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }) throws {
         self.locations = locations
+        self.trash = trash
         let fm = FileManager.default
         for folder in [locations.supportFolder, locations.covers, locations.originals, locations.thumbnails, locations.conversions, locations.libraryFolder] {
             try fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -150,6 +157,13 @@ public actor LibraryStore {
 
     // MARK: Adding
 
+    /// Adds a new book unless one with the same contents is there. Checking and adding are one step, so two copies
+    /// imported at the same moment don't both get in.
+    func addIfNew(_ inspected: InspectedBook, from source: URL, mode: ImportMode, hash: String, size: Int64, bookmark: Data?) throws -> (book: Book, isNew: Bool) {
+        if let existing = book(withHash: hash) { return (existing, false) }
+        return (try add(inspected, from: source, mode: mode, hash: hash, size: size, bookmark: bookmark), true)
+    }
+
     /// Adds a new book from an inspected file. Returns the new book.
     public func add(_ inspected: InspectedBook, from source: URL, mode: ImportMode, hash: String, size: Int64, bookmark: Data? = nil) throws -> Book {
         let uuid = UUID().uuidString.lowercased()
@@ -197,9 +211,18 @@ public actor LibraryStore {
         guard var book = books[id] else { throw LibraryError.notFound }
         let hash = Self.sha256(data)
         if let existing = book.file(format) {
-            // Replace the older conversion in place.
+            // A file the person keeps elsewhere isn't Shelfwright's to replace.
+            guard existing.isManaged else { throw LibraryError.hasOwnFile(format) }
+            // The older file may be the one that was added, not a conversion, so it goes to the Trash.
             let url = self.url(for: existing)
-            if existing.isManaged { try data.write(to: url, options: .atomic) }
+            if FileManager.default.fileExists(atPath: url.path), Self.sha256(data) != existing.hash {
+                let aside = url.deletingLastPathComponent().appendingPathComponent("\(url.deletingPathExtension().lastPathComponent) (replaced).\(url.pathExtension)")
+                try? FileManager.default.removeItem(at: aside)
+                try FileManager.default.copyItem(at: url, to: aside)
+                do { try trash(aside) } catch { try? FileManager.default.removeItem(at: aside); throw error }
+            }
+            try data.write(to: url, options: .atomic)
+            hashes[existing.hash] = nil
             try db.run("UPDATE files SET size=?, hash=? WHERE id=?", [.int(Int64(data.count)), .text(hash), .int(existing.id)])
             if let i = book.files.firstIndex(where: { $0.id == existing.id }) {
                 book.files[i].size = Int64(data.count)
@@ -314,7 +337,12 @@ public actor LibraryStore {
             guard fm.fileExists(atPath: from.path), !fm.fileExists(atPath: to.path) else { continue }
             try fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
             try fm.moveItem(at: from, to: to)
-            try db.run("UPDATE files SET path=? WHERE id=?", [.text(target), .int(file.id)])
+            do {
+                try db.run("UPDATE files SET path=? WHERE id=?", [.text(target), .int(file.id)])
+            } catch {
+                try? fm.moveItem(at: to, to: from)
+                throw error
+            }
             book.files[i].path = target
             removeIfEmpty(locations.libraryFolder.appendingPathComponent(currentFolder))
         }
@@ -374,20 +402,32 @@ public actor LibraryStore {
                 hashes[file.hash] = nil
                 if file.isManaged && trashFiles {
                     let url = locations.libraryFolder.appendingPathComponent(file.path)
-                    try? FileManager.default.trashItem(at: url, resultingItemURL: nil)
+                    try? trash(url)
                     removeIfEmpty(url.deletingLastPathComponent())
                 }
-                if let backup = file.originalBackup { try? FileManager.default.removeItem(at: locations.originals.appendingPathComponent(backup)) }
+                if let backup = file.originalBackup { trashOriginal(backup, of: book) }
             }
             try? FileManager.default.removeItem(at: locations.coverURL(book.uuid))
             clearThumbnails(book.uuid)
         }
     }
 
+    /// The kept original is the only copy without Shelfwright's changes: it goes to the Trash under a name that says so.
+    private func trashOriginal(_ backup: String, of book: Book) {
+        let fm = FileManager.default
+        let kept = locations.originals.appendingPathComponent(backup)
+        let named = locations.originals.appendingPathComponent("\(book.title.safeFileName) (original).\((backup as NSString).pathExtension)")
+        try? fm.removeItem(at: named)
+        guard (try? fm.moveItem(at: kept, to: named)) != nil else { return }
+        // If it can't go to the Trash it stays in the originals folder rather than being lost.
+        try? trash(named)
+    }
+
     public func removeFormat(_ fileID: Int64, from id: BookID) throws -> Book {
         guard var book = books[id], let file = book.files.first(where: { $0.id == fileID }), book.files.count > 1 else { throw LibraryError.notFound }
         try db.run("DELETE FROM files WHERE id=?", [.int(fileID)])
-        if file.isManaged { try? FileManager.default.trashItem(at: locations.libraryFolder.appendingPathComponent(file.path), resultingItemURL: nil) }
+        if file.isManaged { try? trash(locations.libraryFolder.appendingPathComponent(file.path)) }
+        if let backup = file.originalBackup { trashOriginal(backup, of: book) }
         hashes[file.hash] = nil
         book.files.removeAll { $0.id == fileID }
         books[id] = book
@@ -424,9 +464,17 @@ public actor LibraryStore {
         if file.originalBackup == nil {
             let backupName = "\(book.uuid)-\(file.id).epub"
             let backupURL = locations.originals.appendingPathComponent(backupName)
-            try? FileManager.default.removeItem(at: backupURL)
-            try FileManager.default.copyItem(at: url, to: backupURL)
+            // A copy left by a write that was cut short is the true original; keep it.
+            if !FileManager.default.fileExists(atPath: backupURL.path) {
+                let partial = locations.originals.appendingPathComponent(".\(backupName).part")
+                try? FileManager.default.removeItem(at: partial)
+                try FileManager.default.copyItem(at: url, to: partial)
+                try FileManager.default.moveItem(at: partial, to: backupURL)
+            }
+            // Recorded before the book's file changes, so the original can always be found again.
+            try db.run("UPDATE files SET backup=? WHERE id=?", [.text(backupName), .int(file.id)])
             book.files[index].originalBackup = backupName
+            books[id] = book
         }
         try data.write(to: url, options: .atomic)
         let hash = Self.sha256(data)

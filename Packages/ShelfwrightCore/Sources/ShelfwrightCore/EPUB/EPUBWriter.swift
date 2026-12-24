@@ -114,8 +114,11 @@ public enum EPUBWriter {
         try writer.add("mimetype", data: Data("application/epub+zip".utf8), compress: false)
         var done = Set<String>(["mimetype"])
         for entry in archive.entries where !entry.isDirectory && !done.contains(entry.path) && !removing.contains(entry.path) {
-            let data = try replacing[entry.path] ?? archive.read(entry)
-            try writer.add(entry.path, data: data, compress: !isPrecompressed(entry.path))
+            if let data = replacing[entry.path] {
+                try writer.add(entry.path, data: data, compress: !isPrecompressed(entry.path))
+            } else {
+                try writer.add(entry, from: archive)
+            }
             done.insert(entry.path)
         }
         for (path, data) in replacing.sorted(by: { $0.key < $1.key }) where !done.contains(path) {
@@ -188,7 +191,7 @@ public enum EPUBWriter {
     }
 
     public static func formatIndex(_ value: Double) -> String {
-        value == value.rounded() ? String(Int(value)) : String(format: "%g", value)
+        Int(exactly: value).map { String($0) } ?? String(format: "%g", value)
     }
 }
 

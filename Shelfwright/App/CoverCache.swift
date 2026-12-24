@@ -10,7 +10,11 @@ final class CoverCache {
     private let memory = NSCache<NSString, NSImage>()
     private var locations: LibraryLocations?
 
-    init() { memory.countLimit = 900 }
+    init() {
+        memory.countLimit = 900
+        // Large covers count for what they take: 900 of them would be several gigabytes.
+        memory.totalCostLimit = 384 << 20
+    }
 
     func configure(_ locations: LibraryLocations) {
         self.locations = locations
@@ -40,7 +44,10 @@ final class CoverCache {
             if let jpeg = ImageCodec.jpeg(cg, quality: 0.86) { try? jpeg.write(to: thumb, options: .atomic) }
             return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
         }.value
-        if let image { memory.setObject(image, forKey: k) }
+        if let image {
+            let size = image.representations.first.map { $0.pixelsWide * $0.pixelsHigh * 4 } ?? pixels * pixels * 4
+            memory.setObject(image, forKey: k, cost: size)
+        }
         return image
     }
 

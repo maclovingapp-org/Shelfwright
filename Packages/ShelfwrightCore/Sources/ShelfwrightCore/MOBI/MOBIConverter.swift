@@ -59,7 +59,7 @@ public enum MOBIConverter {
         var font = [UInt8](rec.slice(dataStart, rec.count - dataStart))
         if flags & 2 != 0, keyLength > 0 {
             let key = [UInt8](rec.slice(keyStart, keyLength))
-            for i in 0..<min(1040, font.count) { font[i] ^= key[i % key.count] }
+            if !key.isEmpty { for i in 0..<min(1040, font.count) { font[i] ^= key[i % key.count] } }
         }
         if flags & 1 != 0 { return try? Deflate.inflateZlib(Data(font)) }
         return Data(font)
@@ -76,7 +76,7 @@ public enum MOBIConverter {
         if let fdst = index(h.fdstIndex) {
             let rec = db.record(fdst)
             if rec.ascii(0, 4) == "FDST" {
-                let count = Int(rec.u32be(8))
+                let count = min(Int(rec.u32be(8)), rec.count / 8)
                 flows = (0..<count).map { (Int(rec.u32be(12 + $0 * 8)), Int(rec.u32be(16 + $0 * 8))) }
             }
         }
@@ -107,7 +107,7 @@ public enum MOBIConverter {
             var base = start + length
             for _ in 0..<count where f < fragments.entries.count {
                 let frag = fragments.entries[f]
-                let insert = Int(frag.name) ?? 0
+                let insert = min(max(Int(frag.name) ?? 0, 0), main.count)
                 let fragLength = (frag.tags[6]?.count ?? 0) > 1 ? frag.tags[6]![1] : 0
                 let slice = Array(main[min(base, main.count)..<min(main.count, base + fragLength)])
                 let at = max(0, min(part.count, insert - start))
@@ -279,11 +279,13 @@ public enum MOBIConverter {
         let ns = NSMutableString(string: s)
         for pos in targets.sorted(by: >) where pos <= ns.length {
             var p = pos
-            let before = ns.substring(to: p)
-            if let lt = before.range(of: "<", options: .backwards), let gt = before.range(of: ">", options: .backwards) {
-                if lt.lowerBound > gt.lowerBound { p = before.distance(from: before.startIndex, to: lt.lowerBound) }
-            } else if let lt = before.range(of: "<", options: .backwards) {
-                p = before.distance(from: before.startIndex, to: lt.lowerBound)
+            // Not inside a tag: move back to its start.
+            var back = p - 1
+            while back >= 0 {
+                let c = ns.character(at: back)
+                if c == 0x3E { break }
+                if c == 0x3C { p = back; break }
+                back -= 1
             }
             ns.insert("<a id=\"filepos\(pos)\"></a>", at: p)
         }
@@ -411,8 +413,8 @@ public enum MOBIConverter {
     /// Parses markup (tidying it if needed) and returns a well-formed XHTML document.
     static func normalizeXHTML(_ markup: String, title: String, language: String) -> String {
         let data = Data(markup.utf8)
-        let doc = (try? XMLDocument(data: data, options: [.nodePreserveWhitespace]))
-            ?? (try? XMLDocument(data: data, options: [.documentTidyHTML, .nodePreserveWhitespace]))
+        let doc = (try? XMLDocument(data: data, options: [.nodePreserveWhitespace, XML.safe]))
+            ?? (try? XMLDocument(data: data, options: [.documentTidyHTML, .nodePreserveWhitespace, XML.safe]))
         guard let root = doc?.rootElement() else {
             return EPUBBuilder.xhtml(title: title, body: "<p>\(markup.xmlEscaped)</p>", language: language.isEmpty ? "en" : language)
         }

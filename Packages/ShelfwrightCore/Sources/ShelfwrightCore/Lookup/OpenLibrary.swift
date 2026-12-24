@@ -32,7 +32,10 @@ public struct OpenLibrary: Sendable {
     public var covers = URL(string: "https://covers.openlibrary.org")!
     static let userAgent = "Shelfwright/1.0 (+https://macloving.app/apps/shelfwright)"
 
-    public init(session: URLSession = .shared) { self.session = session }
+    /// Keeps nothing on disk: no cookies, and no record of which books were looked up.
+    private static let privateSession = URLSession(configuration: .ephemeral)
+
+    public init(session: URLSession? = nil) { self.session = session ?? Self.privateSession }
 
     /// The request a lookup would send, so tests and the interface can show exactly what leaves the Mac.
     public func requests(isbn: String?, title: String, author: String) -> [URL] {

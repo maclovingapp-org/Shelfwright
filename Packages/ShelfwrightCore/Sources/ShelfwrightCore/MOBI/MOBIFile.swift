@@ -160,7 +160,7 @@ public struct MOBIFile: Sendable {
     public let kf8: MOBIHeader?
 
     public init(url: URL) throws {
-        try self.init(data: Data(contentsOf: url, options: .alwaysMapped))
+        try self.init(data: Data(contentsOf: url, options: .mappedIfSafe))
     }
 
     public init(data: Data) throws {
@@ -248,7 +248,7 @@ public struct MOBIFile: Sendable {
             huff = try HuffCDIC(huff: db.record(base), cdics: (1..<max(1, h.huffmanCount)).map { db.record(base + $0) })
         }
         var output = Data()
-        output.reserveCapacity(h.textLength)
+        output.reserveCapacity(min(h.textLength, db.data.count * 8))
         for i in 1...max(1, h.textRecordCount) {
             let raw = db.record(h.recordStart + i)
             let trimmed = raw.prefix(raw.count - MOBIFile.trailingSize(raw, flags: h.extraFlags))
@@ -413,7 +413,8 @@ struct HuffCDIC {
             let headerLength = Int(cdic.u32be(4))
             let phrases = Int(cdic.u32be(8))
             let bits = Int(cdic.u32be(12))
-            let n = min(1 << bits, phrases - dictionary.count)
+            // No more phrases than the record has room for, whatever its header says.
+            let n = min(bits < 32 ? 1 << bits : 0, phrases - dictionary.count, (cdic.count - headerLength) / 2)
             for i in 0..<max(0, n) {
                 let offset = Int(cdic.u16be(headerLength + i * 2))
                 let blen = Int(cdic.u16be(headerLength + offset))
@@ -448,6 +449,7 @@ struct HuffCDIC {
             n -= codeLength
             bitsLeft -= codeLength
             if bitsLeft < 0 { break }
+            guard maxCode >= code else { throw MOBIError.corrupt("HUFF code") }
             let r = Int((maxCode - code) >> UInt64(32 - codeLength))
             guard r < dictionary.count else { throw MOBIError.corrupt("CDIC index") }
             var entry = dictionary[r]
@@ -457,6 +459,8 @@ struct HuffCDIC {
                 dictionary[r] = entry
             }
             output.append(entry.data)
+            // A text record holds 4 KB; phrases made of phrases can multiply without end.
+            guard output.count <= 1 << 20 else { throw MOBIError.corrupt("HUFF size") }
         }
         return output
     }

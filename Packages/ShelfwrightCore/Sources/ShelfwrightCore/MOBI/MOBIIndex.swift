@@ -15,17 +15,17 @@ struct MOBIIndex {
         let header = db.record(start)
         guard header.ascii(0, 4) == "INDX" else { throw MOBIError.corrupt("INDX") }
         let headerLength = Int(header.u32be(4))
-        let recordCount = Int(header.u32be(24))
-        let cncxCount = Int(header.u32be(52))
+        let recordCount = min(Int(header.u32be(24)), db.count)   // counts come from the file; its size is the limit
+        let cncxCount = min(Int(header.u32be(52)), db.count)
 
         // TAGX: control byte count and the tag table (tag, values per entry, mask, end flag).
         var tagTable: [(tag: Int, count: Int, mask: Int, end: Int)] = []
         var controlByteCount = 1
         if header.ascii(headerLength, 4) == "TAGX" {
             let length = Int(header.u32be(headerLength + 4))
-            controlByteCount = Int(header.u32be(headerLength + 8))
+            controlByteCount = min(Int(header.u32be(headerLength + 8)), 255)
             var p = headerLength + 12
-            while p + 4 <= headerLength + length {
+            while p + 4 <= min(header.count, headerLength + length) {
                 tagTable.append((Int(header.byte(p)), Int(header.byte(p + 1)), Int(header.byte(p + 2)), Int(header.byte(p + 3))))
                 p += 4
             }
@@ -50,7 +50,7 @@ struct MOBIIndex {
             let rec = db.record(start + r)
             guard rec.ascii(0, 4) == "INDX" else { continue }
             let idxt = Int(rec.u32be(20))
-            let count = Int(rec.u32be(24))
+            let count = min(Int(rec.u32be(24)), rec.count / 2)
             guard rec.ascii(idxt, 4) == "IDXT" else { continue }
             var offsets = (0..<count).map { Int(rec.u16be(idxt + 4 + $0 * 2)) }
             offsets.append(idxt)

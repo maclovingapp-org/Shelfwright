@@ -111,10 +111,8 @@ public struct Importer: Sendable {
                 bookmark = (try? url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil))
                     ?? (try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil))
             }
-            // A second check in case a parallel task added the same file a moment ago.
-            if let existing = await store.book(withHash: hash) { return .duplicate(url, existing) }
-            let book = try await store.add(inspected, from: url, mode: mode, hash: hash, size: size, bookmark: bookmark)
-            return .added(book)
+            let (book, isNew) = try await store.addIfNew(inspected, from: url, mode: mode, hash: hash, size: size, bookmark: bookmark)
+            return isNew ? .added(book) : .duplicate(url, book)
         } catch {
             return .failed(url, (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
         }

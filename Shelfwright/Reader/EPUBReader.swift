@@ -109,7 +109,15 @@ final class EPUBReaderModel {
     private(set) var book: Book
     private(set) var epub: EPUBBook?
     private(set) var spine: [ManifestItem] = []
-    private(set) var texts: [String] = []
+    private(set) var texts: [String] = [] {
+        didSet {
+            // Counting characters goes through the whole book; page turns only need the totals.
+            textLengths = texts.map { max(1, $0.count) }
+            totalLength = textLengths.reduce(0, +)
+        }
+    }
+    private var textLengths: [Int] = []
+    private var totalLength = 0
     private(set) var loadError: String?
     private(set) var current = 0
     private(set) var offset = 0
@@ -174,7 +182,7 @@ final class EPUBReaderModel {
             texts = await Task.detached { [spine = self.spine] in
                 spine.map { item in
                     guard let data = try? epub.archive.read(item.path),
-                          let doc = (try? XMLDocument(data: data, options: [.nodePreserveWhitespace])) ?? (try? XMLDocument(data: data, options: [.documentTidyHTML, .nodePreserveWhitespace])),
+                          let doc = (try? XMLDocument(data: data, options: [.nodePreserveWhitespace, XML.safe])) ?? (try? XMLDocument(data: data, options: [.documentTidyHTML, .nodePreserveWhitespace, XML.safe])),
                           let body = doc.rootElement()?.elements(forName: "body").first ?? (try? doc.nodes(forXPath: "//*[local-name()='body']"))?.first as? XMLElement
                     else { return "" }
                     return body.stringValue ?? ""
@@ -321,10 +329,9 @@ final class EPUBReaderModel {
     /// Progress through the whole book, by text length.
     var progress: Double {
         guard !texts.isEmpty else { return 0 }
-        let lengths = texts.map { max(1, $0.count) }
-        let total = Double(lengths.reduce(0, +))
-        let before = Double(lengths.prefix(current).reduce(0, +))
-        let within = Double(min(offset, chapterLength)) / Double(chapterLength) * Double(lengths[safe: current] ?? 1)
+        let total = Double(totalLength)
+        let before = Double(textLengths.prefix(current).reduce(0, +))
+        let within = Double(min(offset, chapterLength)) / Double(chapterLength) * Double(textLengths[safe: current] ?? 1)
         let atEnd = current == spine.count - 1 && page >= pages - 1
         return atEnd ? 1 : min(1, (before + within) / max(1, total))
     }
@@ -510,7 +517,7 @@ final class BookSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Sendable
             data = try? archive.read(path)
             mime = MediaType.guess(path)
             // Strict XHTML that doesn't parse would show an error page; serve it as HTML instead.
-            if mime == "application/xhtml+xml", let d = data, (try? XMLDocument(data: d, options: [])) == nil { mime = "text/html" }
+            if mime == "application/xhtml+xml", let d = data, (try? XMLDocument(data: d, options: [XML.safe])) == nil { mime = "text/html" }
         }
         guard let data else {
             task.didFailWithError(URLError(.fileDoesNotExist))
@@ -574,10 +581,13 @@ struct EPUBPageView: NSViewRepresentable {
         // Block any network loads outright.
         let rules = #"[{"trigger":{"url-filter":"^(https?|ftp|wss?)://"},"action":{"type":"block"}}]"#
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "shelfwright-no-network", encodedContentRuleList: rules) { list, _ in
-            if let list { controller.add(list) }
+            MainActor.assumeIsolated {
+                if let list { controller.add(list) }
+                // The first chapter waits for the block, or its pictures could still be fetched.
+                model.attach(view)
+            }
         }
         context.coordinator.view = view
-        DispatchQueue.main.async { model.attach(view) }
         return view
     }
 

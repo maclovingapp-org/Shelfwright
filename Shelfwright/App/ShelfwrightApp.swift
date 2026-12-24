@@ -27,6 +27,7 @@ struct ShelfwrightApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unifiedCompact(showsTitle: false))
         .defaultSize(width: 1280, height: 820)
+        .defaultLaunchBehavior(AppDelegate.isTesting ? .suppressed : .automatic)
         .commands {
             MaclovingCommands(macloving: macloving)
             MaclovingOnboardingCommand(style: ShelfwrightOnboarding.style) { ShelfwrightOnboarding.pages(model: model) }
@@ -108,7 +109,11 @@ struct LaunchOptions {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     static var model: AppModel?
 
+    /// The app is only the host of the unit tests: no window, no Dock icon.
+    static let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
     func applicationWillFinishLaunching(_ notification: Notification) {
+        if Self.isTesting { NSApp.setActivationPolicy(.prohibited) }
         BundledFonts.register()
         Prefs.register()
     }

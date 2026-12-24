@@ -2,20 +2,23 @@ import Foundation
 
 /// Small helpers over Foundation's XMLDocument, which is namespace-aware enough for OPF, NCX and XHTML
 /// when elements are matched by local name.
-enum XML {
+public enum XML {
+    /// For every parse: a book's XML may not pull in other files on this Mac (external entities).
+    public static let safe: XMLNode.Options = [.nodeLoadExternalEntitiesNever]
+
     static func document(_ data: Data, tidy: Bool = false) throws -> XMLDocument {
         do {
-            return try XMLDocument(data: data, options: [.nodePreserveWhitespace, .nodePreserveCDATA])
+            return try XMLDocument(data: data, options: [.nodePreserveWhitespace, .nodePreserveCDATA, safe])
         } catch {
             guard tidy else { throw error }
-            return try XMLDocument(data: data, options: [.documentTidyXML, .nodePreserveWhitespace])
+            return try XMLDocument(data: data, options: [.documentTidyXML, .nodePreserveWhitespace, safe])
         }
     }
 
     /// Parses HTML that may not be well-formed XML into an XHTML document.
     static func htmlDocument(_ data: Data) throws -> XMLDocument {
-        if let doc = try? XMLDocument(data: data, options: [.nodePreserveWhitespace]) { return doc }
-        return try XMLDocument(data: data, options: [.documentTidyHTML, .nodePreserveWhitespace])
+        if let doc = try? XMLDocument(data: data, options: [.nodePreserveWhitespace, safe]) { return doc }
+        return try XMLDocument(data: data, options: [.documentTidyHTML, .nodePreserveWhitespace, safe])
     }
 }
 

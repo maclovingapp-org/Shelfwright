@@ -52,10 +52,10 @@ public enum EPUBTidy {
 
         // 3. The package document must parse.
         let opf: XMLDocument
-        if let strict = try? XMLDocument(data: opfData, options: [.nodePreserveWhitespace]) {
+        if let strict = try? XMLDocument(data: opfData, options: [.nodePreserveWhitespace, XML.safe]) {
             opf = strict
         } else {
-            opf = try XMLDocument(data: opfData, options: [.documentTidyXML])
+            opf = try XMLDocument(data: opfData, options: [.documentTidyXML, XML.safe])
             report.fixes.append("Repaired the package document's XML.")
         }
         guard let package = opf.rootElement() else { throw EPUBError.invalidPackage("empty") }
@@ -140,8 +140,8 @@ public enum EPUBTidy {
         for item in items where (item.attr("media-type") ?? "") == "application/xhtml+xml" {
             let path = BookPath.resolve(item.attr("href") ?? "", relativeTo: base).path
             guard let content = files[path] else { continue }
-            if (try? XMLDocument(data: content, options: [])) != nil { continue }
-            if let repaired = try? XMLDocument(data: content, options: [.documentTidyHTML]), let root = repaired.rootElement() {
+            if (try? XMLDocument(data: content, options: [XML.safe])) != nil { continue }
+            if let repaired = try? XMLDocument(data: content, options: [.documentTidyHTML, XML.safe]), let root = repaired.rootElement() {
                 if root.namespaces?.contains(where: { $0.stringValue == "http://www.w3.org/1999/xhtml" }) != true {
                     root.addNamespace(XMLNode.namespace(withName: "", stringValue: "http://www.w3.org/1999/xhtml") as! XMLNode)
                 }

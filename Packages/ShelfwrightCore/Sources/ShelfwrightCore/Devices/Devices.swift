@@ -132,10 +132,21 @@ public enum DeviceSender {
         try fm.createDirectory(at: device.booksFolder, withIntermediateDirectories: true)
         let target = device.booksFolder.appendingPathComponent(fileName)
         let temp = device.booksFolder.appendingPathComponent(".\(UUID().uuidString).part")
-        try data.write(to: temp)
-        if fm.fileExists(atPath: target.path) { try fm.removeItem(at: target) }
-        try fm.moveItem(at: temp, to: target)
+        do {
+            try data.write(to: temp)
+            try moveIntoPlace(temp, target)
+        } catch {
+            try? fm.removeItem(at: temp)
+            throw error
+        }
         return target
+    }
+
+    /// Takes the place of an older copy in one step, so the reader always has a whole book under that name.
+    private static func moveIntoPlace(_ temp: URL, _ target: URL) throws {
+        guard rename(temp.path, target.path) == 0 else {
+            throw CocoaError(errno == ENOSPC ? .fileWriteOutOfSpace : .fileWriteUnknown, userInfo: [NSFilePathErrorKey: target.path])
+        }
     }
 
     public static func copy(_ source: URL, named fileName: String, to device: ReaderDevice) throws -> URL {
@@ -143,9 +154,14 @@ public enum DeviceSender {
         try fm.createDirectory(at: device.booksFolder, withIntermediateDirectories: true)
         let target = device.booksFolder.appendingPathComponent(fileName)
         let temp = device.booksFolder.appendingPathComponent(".\(UUID().uuidString).part")
-        try fm.copyItem(at: source, to: temp)
-        if fm.fileExists(atPath: target.path) { try fm.removeItem(at: target) }
-        try fm.moveItem(at: temp, to: target)
+        do {
+            try fm.copyItem(at: source, to: temp)
+            try moveIntoPlace(temp, target)
+        } catch {
+            // What was copied of the book would only take up the reader's space.
+            try? fm.removeItem(at: temp)
+            throw error
+        }
         return target
     }
 

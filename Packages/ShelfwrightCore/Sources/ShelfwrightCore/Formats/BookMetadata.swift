@@ -118,6 +118,8 @@ public struct BookMetadata: Codable, Sendable, Equatable, Hashable {
         var seen = Set<String>()
         copy.tags = tags.map(\.collapsingWhitespace).filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
         copy.rating = min(5, max(0, rating))
+        // JSON can't hold an infinite number, and a book whose details can't be saved would lose all of them.
+        if let index = seriesIndex, !index.isFinite || abs(index) > 1_000_000 { copy.seriesIndex = nil }
         copy.identifiers = identifiers.reduce(into: [:]) { result, pair in
             let value = pair.value.trimmed
             if !value.isEmpty { result[pair.key.lowercased()] = value }
